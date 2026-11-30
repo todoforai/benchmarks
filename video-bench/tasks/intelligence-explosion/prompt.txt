@@ -1,0 +1,22 @@
+Create a cinematic, original, high-craft explainer video about **The Intelligence Explosion** — I.J. Good's 1965 idea of recursive self-improvement, where machines become capable of improving their own design and intelligence accelerates from human-scale progress into a vertical takeoff.
+
+This is a **finished video**, not an interactive slide deck: every beat, camera move, transition, typographic reveal, data visualization, and particle/shader motion must play seamlessly from start to finish and lock to the soundtrack.
+
+Audio assets provided in `/work`:
+- `/work/music.mp3` — the required soundtrack (150.0 s, ~117.5 BPM: atmospheric opening 0–30 s, accelerating build 30–72 s, dramatic breath/dip at 72–74 s, main **drop at 73.65 s**, sustained high-energy climax 74–146 s, natural decay 146–150 s).
+- `/work/beats.json` — exact `{bpm, duration, drop, dip_before_drop, beats[], downbeats[], energy_10s[]}`. Cut scenes and major visual hits on downbeats, and land the singularity / takeoff climax on the `73.65 s` drop.
+- **Sound effects (`tfa-sfx`)**: you may generate and layer custom sound effects via `tfa-sfx` (e.g. sub-bass impact on the drop, risers, whooshes, glitches, subtle ticks) and mix them cleanly with `/work/music.mp3` using `ffmpeg`. Keep `/work/music.mp3` as the main soundtrack — do not replace it with different music.
+
+Creative bar:
+- Tell a cohesive, visually unforgettable arc with real conceptual depth (not generic buzzwords or stock templates): slow biological/human timescales → the feedback loop closing → recursive self-improvement accelerating → the breath before takeoff → the explosion / singularity → what lies beyond.
+- Bold art direction, crisp editorial typography, fluid motion choreography, rich visual metaphors (diagrams, curves, generative particles/canvas/WebGL/SVG/3D — choose whatever stack yields the highest craft).
+- Everything must be original — no stock footage, no scraping other people's videos.
+
+Production & QC rules:
+- **Deterministic frame-by-frame rendering only** — never real-time screen capture (which drops frames and drifts from audio). For web visuals, step a virtual clock / timeline per frame (`i / 30`) in headless Chrome (`google-chrome`, `bun`, `ffmpeg`, `python3`, and Playwright at `/rec` are installed; `/rec/frames.ts` can also render GSAP `window.tl` pages).
+- **Duration ≤ 140 s (2:20)** (hard cap; 90–138 s recommended). Fade music cleanly over the final 2–3 s (or apply a mild tempo/atempo fit if you want the track's natural tail) — no abrupt audio cutoff.
+- **Audio mix**: loudnorm/balanced around `-14 LUFS`, true peak `≤ -1 dBTP`, no clipping.
+- **Visual inspection**: before finishing, extract frames across the timeline (opening, mid-build, drop/climax, finale) with `ffmpeg` and inspect them yourself; fix any clipped text, unreadable contrast, blank frames, or broken layouts.
+
+Output:
+- Save the final video directly to `/work/final.mp4` (`1920x1080`, `30 fps`, H.264 `yuv420p`, AAC audio, `+faststart`, `60–140 s`).
