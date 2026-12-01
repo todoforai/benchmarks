@@ -8,9 +8,14 @@ PUB=$(readlink -f "$(dirname "$0")/../../frontend/public/bench")/$bench/$task; m
 entries=()
 # Task assets the prompt hands the model at /work/... (e.g. ref/doge.png): ship them next to the live pages,
 # whose absolute /work/ paths are rewritten to relative below.
-TD=$(dirname "$0")/../$bench/tasks/$task/assets; [ -d "$TD" ] && cp -r "$TD"/. "$PUB"/
+# task.env knobs (read in a subshell so they never leak between tasks): SPIN, KIND, NO_ASSETS, PREVIEW_AT.
+tenv() { (TE=$(dirname "$0")/../$bench/tasks/$task/task.env; [ -f "$TE" ] && . "$TE"; eval "echo \"\${$1:-}\""); }
+# NO_ASSETS=1: inputs the page never loads (e.g. video-bench's soundtrack) stay out of public/.
+TD=$(dirname "$0")/../$bench/tasks/$task/assets; [ -d "$TD" ] && [ -z "$(tenv NO_ASSETS)" ] && cp -r "$TD"/. "$PUB"/
 # SPIN=<s> in task.env: inject rec/spin.html (slow turntable) into each live page, re-record shot + preview from it.
-SPIN=$(TE=$(dirname "$0")/../$bench/tasks/$task/task.env; [ -f "$TE" ] && . "$TE"; echo "${SPIN:-}")
+SPIN=$(tenv SPIN)
+# PREVIEW_AT=<s>: where the 12 s card preview starts (video-bench: the drop, not the quiet intro).
+PREVIEW_AT=$(tenv PREVIEW_AT)
 REC=$(readlink -f "$(dirname "$0")/rec")
 for d in "$run"/*/; do d=${d%/}; [ -f "$d/meta.json" ] || continue; slug=$(basename "$d")
   img=""; v=""
@@ -28,12 +33,12 @@ for d in "$run"/*/; do d=${d%/}; [ -f "$d/meta.json" ] || continue; slug=$(basen
   [ -n "$live" ] && perl -0pi -e 'unless(/<html[^>]*\blang=/i){ s/<html\b/<html lang="en"/i or s/^((?:\s*<!doctype[^>]*>)?)/$1<html lang="en">/i }' "$PUB/$slug.html"
   src=$d/work; [ -n "$SPIN" ] && [ -s "${tmp:-}/preview.mp4" ] && src=$tmp
   [ -s "$src/$shot" ] && img="/bench/$bench/$task/$slug.jpg" && ffmpeg -y -loglevel error -i "$src/$shot" -vf scale=960:-1 "$PUB/$slug.jpg"
-  [ -s "$src/$vid" ] && v="/bench/$bench/$task/$slug.mp4" && ffmpeg -y -loglevel error -i "$src/$vid" -t 12 -an -vf scale=960:-2 -c:v libx264 -crf 28 -preset slow -movflags +faststart "$PUB/$slug.mp4"
+  [ -s "$src/$vid" ] && v="/bench/$bench/$task/$slug.mp4" && ffmpeg -y -loglevel error -ss "${PREVIEW_AT:-0}" -i "$src/$vid" -t 12 -an -vf scale=960:-2 -c:v libx264 -crf 28 -preset slow -movflags +faststart "$PUB/$slug.mp4"
   entries+=("$(jq -c --arg slug "$slug" --arg img "$img" --arg v "$v" --arg live "$live" --arg ranAt "$(basename "$run" | cut -c1-10)" \
-    '{model:(.model|sub("^[^:]+:";"")), slug:$slug, ranAt:$ranAt, qualified:(.qualified//false), cost:(if .cost_usd == null then null else (.cost_usd*1000|round/1000) end), wall_s:.wall_s, turns:(.turns//null), img:(if $img == "" then null else $img end), video:(if $v == "" then null else $v end), note:(.reason // null), badges:(.badges // []), perf:(.perf // null), live:(if $live == "" then null else $live end), todo:(.todo//null), todoPublic:(.todo_public//false)}' "$d/meta.json")")
+    '{model:(.model|sub("^[^:]+:";"")), slug:$slug, ranAt:$ranAt, qualified:(.qualified//false), cost:(if .cost_usd == null then null else (.cost_usd*1000|round/1000) end), wall_s:.wall_s, turns:(.turns//null), img:(if $img == "" then null else $img end), video:(if $v == "" then null else $v end), note:(.reason // null), badges:(.badges // []), perf:(.perf // null), live:(if $live == "" then null else $live end), todo:(.todo//null), todoPublic:(.todo_public//false)} + (if .youtube then {youtube:.youtube} else {} end)' "$d/meta.json")")
 done
 # KIND=spec in task.env = long multi-paragraph spec: publish the whole prompt (minus the "Output:" contract tail), not just line 1.
-KIND=$(TE=$(dirname "$0")/../$bench/tasks/$task/task.env; [ -f "$TE" ] && . "$TE"; echo "${KIND:-}")
+KIND=$(tenv KIND)
 if [ "$KIND" = spec ]; then prompt=$(sed '/^Output:/,$d' "$run/prompt.txt"); else prompt=$(head -1 "$run/prompt.txt"); fi
 jq -n --arg bench "$bench" --arg task "$task" --arg date "$(basename "$run" | cut -c1-10)" --arg prompt "$prompt" --arg kind "$KIND" \
   --argjson runs "$(printf '%s\n' "${entries[@]}" | jq -s .)" '{bench:$bench, task:$task, date:$date, prompt:$prompt, runs:$runs} + (if $kind == "" then {} else {kind:$kind} end)'
