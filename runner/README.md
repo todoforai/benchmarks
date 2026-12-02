@@ -52,7 +52,7 @@ Recording — no X/Xvfb, no screen grabbing:
   ffmpeg (scripted scroll; games are only watched idle for now, `game` script exists); page errors → `*.errors.txt`.
 - GSAP videos: `rec/frames.ts` pauses `window.tl`, seeks each frame, screenshots →
   ffmpeg + music. Deterministic, no real-time jank. Music/beats: `tools/beats.py`
-  (librosa; Suno track via `suno-api generate … --instrumental`).
+  (librosa; Suno track via `tfa-music generate … --instrumental`).
 - `agent.log` has the timestamped tool stream; the todo itself (`todofor.ai/t/<id>` in agent.log, or
 `GET /api/v1/todos/<id>/messages`) is the full replay for a Remotion cut later.
 
