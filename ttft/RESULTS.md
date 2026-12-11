@@ -353,3 +353,27 @@ Per-provider low-effort thinking (6 calls, ~5k prompt): Together 137 tok → fir
 CoreWeave 373 tok, 0 cached → 3236 ms; inference-net 297 tok at 113 tok/s → 3462 ms (max 8.2 s).
 `reasoning.max_tokens` (64/128) and `effort: minimal` are not honored by Wafer / inference-net (up to 1518 thinking tokens at max 128).
 Together also returned 429 on 11/16 calls in one burst, so the fallback chain matters.
+
+## 2026-12-11 — JARVIS talker: provider sweep + jarvis-flows (fixed harness)
+
+Voice prompt TTFT (first visible word, n=5) over every OpenRouter endpoint of the candidates; finalists
+then ran jarvis-flows (26 flows) 5× each, after the harness fixes (bash threw on every call, list_todos
+"not signed in", card flows only accepted `tfa-cli show`) and `required` tool params. $/1k turns ≈
+12k prompt tokens at 90% cache hit + 60 out.
+
+| Route (DeepSeek V4.1 Flash) | jarvis-flows pass (5 runs) | first word p50/p90 (Tod prompt) | $/1M in/out | ~$/1k turns | HQ |
+|---|---|---|---|---|---|
+| **1017 @relace/fp4 off** ← JARVIS_MODEL | 15,19,18,17,16 = 17.0 | 840 / 1545 | 0.08 / 0.33 | 0.14 | US |
+| 1017 @particle-ai/us/flex off (fallback) | 16,17,19,16,15 = 16.6 | 823 / 1743 | 0.04 / 0.75 | 0.13 | US |
+| 1017 @nebius/fp4 off — **EU option** | 18,13,18,17,17 = 16.6 | 696 / 1325 | 0.3 / 1.2 | 0.50 | NL |
+| 1017 @nebius/fp4 low | 16,17,16,17,18 = 16.8 | 722 / 2221 | 0.3 / 1.2 | 0.50 | NL |
+| 1017 @cohere/fp8 off | 17,19,18,19,18 = 18.2 | 1644 / 3469 | 0.045 / 0.27 | 0.10 | CA |
+| @together,wafer/us low (previous) | 17,16,18,17,19 = 17.4 | 761 / 2734 | 0.3 / 1.2 | 0.50 | US |
+| @together off | 15,16,16,16,18 = 16.2 | 691 / 1385 | 0.3 / 1.2 | 0.50 | US |
+
+Off vs low: same pass within noise (±1–2), low adds ~1s to p90 → off.
+Other models (3 runs each): MiMo-V2.6-Pro off @primalabs 20.7 (616/1220 ms, $2.64/5.28, ~$3.7/1k turns, US only;
+@deepinfra 11.3, @xiaomi 13.0 — provider changes quality), Inkling 2 Small minimal @fireworks 16.4 (5 runs,
+1214/2868, $0.3/1.0), Step 5 low 15.3, Qwen4 35B off 13.0, GLM-5.3 Flash low 12.0, Kimi K3.1 Pro off 9.0, Ling 3.2 Flash off 5.0.
+Open: 8 flows fail for nearly every model (never-says-cant, show-a-card, schedule-card, weather-card, …) — not yet checked
+whether flow/persona or model; Hungarian quality unmeasured.
