@@ -43,7 +43,7 @@ Tasks: `pelican`, `device-svg`, `web-animated`, `game-3d`, `3d-bench/island`
 
 Model policy: **no Kimi K3** (10× price on OpenCode Go, it drained the Go plan). Opus 5.5 /
 Opus 5 / Sonnet 5.5 run at `(medium)` (high burns the output budget), everything else `(high)`.
-No Gemini, no DeepSeek.
+No Gemini. DeepSeek only on public benchmarks (the native provider trains on data).
 
 Recording — no X/Xvfb, no screen grabbing:
 - `record.sh` (inotify) keeps every saved artifact version in `timeline/`;
