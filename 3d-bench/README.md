@@ -3,7 +3,7 @@
 One prompt → every model, independent sandboxes, outputs side by side. No Elo: contact sheet +
 hand-written ranking per task. Two kinds of task, same runner:
 
-**three.js** (`lava-lamp`, `rocket-launch`, `sunset-ocean`, `turntable`, `black-hole`): one design
+**three.js** (`lava-lamp`, `rocket-launch`, `sunset-ocean`, `black-hole`): one design
 sentence → a single-file `index.html` with the pinned `three@0.182.0` from an importmap, 1280×800,
 "qualified" = loads with no console errors. Modelled on BridgeBench's Design Bench. Contract tail,
 collect script and prompt history: [`threejs/`](threejs/).
