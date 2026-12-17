@@ -377,3 +377,39 @@ Other models (3 runs each): MiMo-V2.6-Pro off @primalabs 20.7 (616/1220 ms, $2.6
 1214/2868, $0.3/1.0), Step 5 low 15.3, Qwen4 35B off 13.0, GLM-5.3 Flash low 12.0, Kimi K3.1 Pro off 9.0, Ling 3.2 Flash off 5.0.
 Open: 8 flows fail for nearly every model (never-says-cant, show-a-card, schedule-card, weather-card, …) — not yet checked
 whether flow/persona or model; Hungarian quality unmeasured.
+
+## 2026-12-14 — DeepSeek V4.1 Flash 1214 (released today) vs 1017, both @relace/fp4, thinking off
+
+jarvis-flows, 26 flows × 5 runs, both models in parallel at the same time. Raw speed: direct OpenRouter stream,
+"300 words about bridges", 8 runs each, provider pinned (`allow_fallbacks:false`).
+$/1k turns uses the same formula as above; Relace now charges 0.08 / 0.10, cache read 0.006, for both versions.
+
+| | pass (5 runs) | first word p50/p90 (Tod) | turn total p50/p90 | raw TTFT p50 | tok/s p50 | $/1M in/out | ~$/1k turns |
+|---|---|---|---|---|---|---|---|
+| **1017** | 20,20,21,22,21 = **20.8** | **867 / 1615** | 931 / 1781 | **249 ms** | **161** | 0.08 / 0.10 | 0.17 |
+| 1214 | 19,19,16,17,18 = 17.8 | 1045 / 2180 | 1143 / 2316 | 505 ms | 123 | 0.08 / 0.10 | 0.17 |
+
+1214 is worse on every axis at the same price → stay on 1017. It launched hours earlier; Relace capacity may
+still be ramping, so re-check speed in a few days. The 1017 baseline (20.8) is higher than on 12-11 (17.0)
+because flows/harness changed after that run: only compare runs taken at the same time.
+Where 1214 loses (fails out of 5, 1214 vs 1017): background-finish-is-quiet 5 vs 1, show-a-card 5 vs 2,
+ear-style-no-narration 3 vs 1, weather-card 5 vs 4. Equal on both: garbled-problem-report 4, never-says-cant 3.
+
+## 2026-12-17 — re-run: 1214 vs 1017 @relace/fp4, thinking off
+
+Same method as 12-14 (both in parallel, 26 flows × 5, then raw stream 8× pinned to the provider).
+Relace now charges 0.10 / 0.40 (cache read 0.002) for both versions → ~$0.26 per 1k turns (formula above).
+
+| | pass (5 runs) | first word p50/p90 (Tod) | raw TTFT p50 | tok/s p50 |
+|---|---|---|---|---|
+| **1017** | 19,17,16,18,20 = **18.0** | **412 / 806** | **316 ms** (one 3.5 s outlier) | 150 |
+| 1214 | 16,18,13,14,16 = 15.4 | 437 / 831 | 523 ms | 147 |
+
+- Speed: 1214 caught up on throughput (123 → 147 tok/s); first word is now equal within noise. Raw TTFT still ~200 ms behind.
+- Accuracy: still ~2.6–3 flows behind (12-14: 17.8 vs 20.8). Repeated across two days → the model, not Relace capacity.
+  Biggest gaps: lifecycle-dispatch-to-outcome 5 vs 3, answer-it-myself 3 vs 0, dispatch-new-todo 4 vs 2.
+- Both baselines moved vs 12-14 (first word ~1 s → ~0.4 s, 1017 pass 20.8 → 18.0), so the harness or backend changed in between:
+  only compare same-time pairs.
+- 1214 on other providers now (raw, 8×): together 375 ms / 110 tok/s ($0.24/0.96, together/spot $0.06/0.24),
+  particle-ai/us 373 ms / 86 tok/s ($0.05/0.90), baseten/us 429 rate-limited ($0.25/1.0). Nebius: still no 1214.
+- Decision: stay on 1017.
