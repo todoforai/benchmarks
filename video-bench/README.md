@@ -10,6 +10,12 @@ Multi-model video generation benchmark run through `../runner/` (bubblewrap sand
 - **SFX**: models may use `tfa-sfx` (bills ~$0.01/clip to the bench account's TODOforAI credit) and mix sound effects cleanly over `music.mp3` via `ffmpeg`.
 - **Collect (`collect.sh`)**: validates resolution, fps, 30–140 s duration, audio stream, integrated loudness (LUFS) & true peak (dBTP), and writes `shot.png` + a 3×3 `contact_sheet.jpg`.
 
+### `whale-breach`
+- **Deliverable**: a code-only recreation of a 4.65 s humpback breach clip (1920x1080, 24 fps, synthesized sound).
+- **Reference**: third-party clip, gitignored. Fetch it once before running:
+  `uvx yt-dlp -o video-bench/tasks/whale-breach/assets/ref/whale.mp4 https://x.com/vikktorrrre/status/2131470452082033045`
+- **Collect**: the checks above for 4-5.5 s, plus `compare.mp4` (reference | output).
+
 ## Run
 ```bash
 cd runner

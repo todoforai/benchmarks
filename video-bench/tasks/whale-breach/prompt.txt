@@ -1,0 +1,16 @@
+Recreate the attached clip /work/ref/whale.mp4 (4.65 s) as closely as you can, entirely from your own code. Match it, don't reinterpret it: same camera move, framing, timing, light and colours.
+
+Pay attention to:
+- Open choppy ocean at golden hour: low sun on the right, its glitter on the waves, layered clouds.
+- Small fish leap first, then a humpback whale bursts out, rises, rolls with its long knobbly flipper swinging up, and crashes back.
+- Water: streams running off the skin, spray, the impact splash and the foam that fills the frame at the end.
+- The whale must read as a real humpback: ventral grooves, tubercles, mottled dark and white skin, natural weight and bend.
+
+Rules:
+- Every pixel is rendered by your code (any renderer or library: Blender, OpenGL, three.js, your own). The clip is for looking and measuring only: none of its frames, textures or audio may appear in the output. No generative image or video models, no downloaded whale models or stock footage.
+- No GPU here: rendering runs on the CPU, so budget your render time. You have 2 hours in total.
+- Keep intermediate frames in /tmp. Compare your frames with the reference side by side and fix the differences before the final render.
+
+Output:
+- /work/final.mp4: 1920x1080, 24 fps, H.264 + AAC, 4.65 s, with matching ocean, whale and splash sound that you synthesize.
+- /work/src: your source code.

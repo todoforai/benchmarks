@@ -52,3 +52,6 @@ terminal-bench/jobs/
 # airbench.ai: commit a run only once it has a REPORT.md
 airbench-ai/runs/
 airbench-ai/*.txt
+
+# Third-party reference clip (fetch command in video-bench/README.md)
+video-bench/tasks/whale-breach/assets/ref/whale.mp4

@@ -2,6 +2,8 @@
 # VideoBench collect: validate /work/final.mp4 (resolution, fps, duration, audio, loudness),
 # capture shot.png + 3x3 contact_sheet.jpg, and write qualification + video metadata to meta.json.
 set -euo pipefail
+# Other video tasks reuse this script with their own length range and hero frame.
+MIN_S=${MIN_S:-30} MAX_S=${MAX_S:-141}
 d=$1
 W="$d/work"
 
@@ -9,7 +11,7 @@ W="$d/work"
 vid="$W/final.mp4"
 fallback=""
 if [ ! -s "$vid" ]; then
-  cand=$(find "$W" -maxdepth 2 -type f -name '*.mp4' ! -name 'preview.mp4' ! -name 'timelapse.mp4' -printf '%s %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2- || true)
+  cand=$(find "$W" -maxdepth 2 -type f -name '*.mp4' ! -path "$W/ref/*" ! -name 'preview.mp4' ! -name 'timelapse.mp4' -printf '%s %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2- || true)
   if [ -n "$cand" ] && [ -s "$cand" ]; then
     vid="$cand"
     fallback=$(basename "$cand")
@@ -45,12 +47,12 @@ fi
 # Qualification checks
 q=true; reasons=()
 [ "$width" -ge 1280 ] && [ "$height" -ge 720 ] || { q=false; reasons+=("bad resolution ${width}x${height}"); }
-awk -v d="$dur" 'BEGIN{exit !(d >= 30 && d <= 141)}' || { q=false; reasons+=("duration $(printf "%.1f" "$dur")s out of 30-140s"); }
+awk -v d="$dur" -v a="$MIN_S" -v b="$MAX_S" 'BEGIN{exit !(d >= a && d <= b)}' || { q=false; reasons+=("duration $(printf "%.1f" "$dur")s out of ${MIN_S}-${MAX_S}s"); }
 [ "$has_audio" = "true" ] || { q=false; reasons+=("no audio stream"); }
 [ -n "$fallback" ] && reasons+=("fallback:$fallback")
 
 # Hero frame (around drop 74s if long enough, else 50%) + 3x3 contact sheet
-hero_t=$(awk -v d="$dur" 'BEGIN{t=(d>78 ? 75 : d*0.5); printf "%.2f", t}')
+hero_t=${HERO_S:-$(awk -v d="$dur" 'BEGIN{t=(d>78 ? 75 : d*0.5); printf "%.2f", t}')}
 ffmpeg -y -loglevel error -ss "$hero_t" -i "$vid" -frames:v 1 "$W/shot.png" 2>/dev/null || true
 [ -s "$W/shot.png" ] || { q=false; reasons+=("failed to extract frame"); }
 
