@@ -44,13 +44,13 @@ one() {  # $1 model  $2 key
   # (incl. the calling shell's TODOFORAI_PROJECT_ID/TODO_ID → 403 otherwise).
   # Watchdog (stopgap until the CLI reconciles status itself): the CLI sometimes misses the end of the
   # stream and hangs until the timeout although the todo finished server-side. Two consecutive terminal
-  # observations (DONE/READY) with an idle log → kill this model's sandbox. Errors just retry.
+  # observations (DONE/READY/ERROR) with an idle log → kill this model's sandbox. Errors just retry.
   ( set +euo pipefail; abs=$(readlink -f "$d/work" | sed 's/[][\.*^$()+?{}|]/\\&/g'); hits=0
     while sleep 30; do
       id=$(grep -oEm1 'todofor\.ai/t/[0-9a-f-]{36}' "$d/agent.log" 2>/dev/null | cut -d/ -f3); [ -n "$id" ] || continue
       idle=$(( $(date +%s) - $(stat -c %Y "$d/agent.log" 2>/dev/null || date +%s) ))
       st=$(curl -s -m 20 -H "x-api-key: $KEY" "$TODOFORAI_API_URL/api/v1/todos/$id" | jq -r '.status // empty' 2>/dev/null)
-      case $st in DONE|READY) [ "$idle" -ge 120 ] && hits=$((hits+1));; *) hits=0;; esac
+      case $st in DONE|READY|ERROR) [ "$idle" -ge 120 ] && hits=$((hits+1));; *) hits=0;; esac
       [ "$hits" -ge 2 ] || continue
       pkill -f "^bwrap .*--bind $abs /work" && touch "$d/.server_done"; exit
     done ) & local wd=$!
