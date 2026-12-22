@@ -13,8 +13,12 @@ The mayfly bridge runs bash in `$TMPDIR/todoforai`, so that path is bound to `/w
 Agent-side isolation is `todoforai-cli --isolated` (bridge `--mayfly <todoId>`):
 the todo sees only this one ephemeral bridge — no cloud VM, no other devices.
 
+Each run has its own network namespace (`pasta`): `localhost` is private, outbound internet works.
+Before 2026-12-22 parallel runs shared the host's localhost and sometimes saw each other's pages.
+
 One-time on Ubuntu 24.04 (unprivileged userns is blocked by AppArmor):
 ```bash
+sudo apt install passt   # pasta
 sudo cp apparmor-bwrap /etc/apparmor.d/bwrap && sudo apparmor_parser -r /etc/apparmor.d/bwrap
 ./sandbox.sh /tmp -- ls /   # must work without "setting up uid map: Permission denied"
 ```

@@ -6,8 +6,9 @@
 #   ./sandbox.sh <workdir> -- <cmd...>
 # The mayfly bridge runs bash in its default cwd $TMPDIR/todoforai, not --path
 # (see pelican/RESULTS.md) → bind the work dir there too, so both paths are one dir.
-# NOT isolated: network (the agent needs the API; host loopback is reachable),
-# and the API key is readable via /proc inside — use dedicated bench keys only.
+# Own network namespace via pasta: localhost is private to the run, outbound internet
+# works. Host services stay reachable on the host's non-loopback IPs.
+# NOT isolated: the API key is readable via /proc inside — use dedicated bench keys only.
 # Env passed through: TODOFORAI_API_TOKEN, TODOFORAI_API_URL, TFA_PROMPT, TFA_MODEL, TFA_AGENT, TFA_PROJECT.
 set -euo pipefail; cd "$(dirname "$0")"
 W=$(readlink -f "$1"); shift; [ "${1:-}" = -- ] && shift
@@ -27,7 +28,12 @@ BR=; for b in $(type -ap todoforai-bridge) "$HOME/.local/bin/todoforai-bridge"; 
 [ -n "$BR" ] || { echo "sandbox: no todoforai-bridge with read_file_b64 (image read) — update the bridge" >&2; exit 3; }
 binds+=(--ro-bind "$BR" /tbin/todoforai-bridge)
 BUN=$(command -v bun || true); [ -n "$BUN" ] && binds+=(--ro-bind "$(readlink -f "$BUN")" /tbin/bun --symlink bun /tbin/bunx)
-exec bwrap --ro-bind /usr /usr --ro-bind /etc /etc \
+command -v pasta >/dev/null || { echo "sandbox: pasta missing — sudo apt install passt" >&2; exit 3; }
+# none = no port forwarding either way; --no-map-gw = the gateway IP is not host loopback.
+# pasta maps us to root → bwrap maps back to the caller's uid. The sh is PID 1 of pasta's
+# PID namespace; as PID 1 bwrap itself would ignore the SIGTERM of run.sh's watchdog. pdeathsig: no orphans if pasta dies.
+exec pasta --quiet --ipv4-only --config-net --no-map-gw -t none -u none -T none -U none -- \
+  setpriv --pdeathsig KILL sh -c '"$@"; exit $?' sh bwrap --unshare-user --uid "$(id -u)" --gid "$(id -g)" --ro-bind /usr /usr --ro-bind /etc /etc \
   --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --symlink usr/sbin /sbin \
   --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --tmpfs /var --tmpfs /home \
   "${binds[@]}" --ro-bind-try /run/systemd/resolve /run/systemd/resolve --ro-bind-try /mnt/wsl /mnt/wsl \
