@@ -50,6 +50,7 @@ const LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
 // `levels: false` = (none) only (no reasoning-effort suffix sweep); `levels: [...]` = only those.
 // `noOff: true` = model can't disable thinking (Opus 5.5: adaptive only) → bare model (default) instead of (none).
 // `offBody` = model rejects (none)/disabled but has its own off switch (Sonnet 5.5: thinking.type between_tools).
+// 5.6 accepts `(none)` and `disabled` but still thinks on 50-90% of calls (2026-12-22) → noOff.
 const MODELS = [
   { name: 'luna-5.6', model: 'gpt-5.6-luna' },
   { name: 'luna-6', model: 'gpt-6-luna' },
@@ -62,6 +63,8 @@ const MODELS = [
   { name: 'opus-5', model: 'claude-opus-5', levels: false },
   { name: 'opus-5.5', model: 'claude-opus-5-5', levels: ['low'], noOff: true },
   { name: 'sonnet-5.5', model: 'claude-sonnet-5-5', levels: ['low'], offBody: { thinking: { type: 'between_tools' } } },
+  { name: 'sonnet-5.6', model: 'claude-sonnet-5-6', levels: ['low'], noOff: true },
+  { name: 'opus-5.6', model: 'claude-opus-5-6', levels: ['low'], noOff: true },
   // OpenCode Go subscription via the proxy's openai-compatibility provider `opencode-go`.
   { name: 'glm-5.3', model: 'glm-5.3', levels: ['low'] },
   { name: 'glm-5.3-flash', model: 'glm-5.3-flash', levels: false },

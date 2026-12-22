@@ -413,3 +413,24 @@ Relace now charges 0.10 / 0.40 (cache read 0.002) for both versions → ~$0.26 p
 - 1214 on other providers now (raw, 8×): together 375 ms / 110 tok/s ($0.24/0.96, together/spot $0.06/0.24),
   particle-ai/us 373 ms / 86 tok/s ($0.05/0.90), baseten/us 429 rate-limited ($0.25/1.0). Nebius: still no 1214.
 - Decision: stay on 1017.
+
+### 2026-12-22 — Sonnet 5.6 / Opus 5.6, voice-turn prompt, on prod (`hm` proxy), n=15, visible p50 / p90 ms
+| model | no context | ~8k tok context (cached) |
+|---|---|---|
+| haiku-4.5(none) | 641 / 852 | 531 / 605 |
+| haiku-5.5(none) | 621 / 831 | 678 / 765 |
+| haiku-5.5(low) | 3267 / 3772 | 3747 / 4670 |
+| sonnet-5.5(none) | 539 / 596 | 1338 / 1460 |
+| sonnet-5.6(default) | 1292 / 1488 | 1334 / 2245 |
+| sonnet-5.6(low) | 1997 / 2229 | 1363 / 2978 |
+| opus-5.6(default) | 1356 / 1531 | 2690 / 2792 |
+| opus-5.6(low) | 2273 / 2487 | 2783 / 3385 |
+| or/deepseek-v4.1-flash-1017@relace(off) | 286 / 464 | — |
+| or/deepseek-v4.1-flash-1017@nebius/fp4(off) | 158 / 340 | — |
+
+- **5.6 cannot switch thinking off**: `(none)` and `thinking.type: disabled` are accepted by the proxy but Sonnet 5.6 still
+  thought on 5–9 of 10 calls (~2 s to the first word, ~0.6 s when it didn't). Catalog says `zero_allowed: false`; OpenRouter
+  answers 400 "Reasoning is mandatory". Opus 5.6 thought on every call. Hence `(default)` / `(low)` rows only.
+- Haiku 5.5 with thinking off stays the fastest Claude with context; `(low)` costs it ~3 s.
+- Relace and Particle renamed their endpoint tags: `relace/fp4` and `particle-ai/us/flex` (the JARVIS default) now return 404
+  "No allowed providers"; `relace` and `nebius/fp4` work.
