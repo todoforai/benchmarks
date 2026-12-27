@@ -1,0 +1,11 @@
+Make the most beautiful 10-second Christmas film you can, with a renderer you write yourself from scratch. There must be a Christmas tree in it, and it ends with "Boldog karácsonyt!".
+
+Let yourself go. There is time for everything: try things, look at your frames, throw away what isn't beautiful, and keep going until you love it. Surprise me.
+
+Rules:
+- No existing 3D engine or rendering library, no downloaded or AI-generated assets; ffmpeg only for encoding.
+- CPU only, up to 4 hours.
+
+Output:
+- /work/final.mp4: 1920x1080, 24 fps, 240 frames, H.264, no sound.
+- /work/src: your source code with build.sh; after it, `./render N out.ppm` in /work/src renders frame N (0-239) of the film as a binary PPM.
