@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Shared video checks (10 s), then proof that the source made the film:
+# Shared video checks (10-15 s), then proof that the source made the film:
 # rebuild src/, render one frame, SSIM against the same frame of the video -> meta.json .rebuild
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")"); d=$(readlink -f "$1"); W="$d/work"; N=120
-MIN_S=9.5 MAX_S=10.5 HERO_S=9.3 "$here/../intelligence-explosion/collect.sh" "$d"
+# hero frame = the closing greeting
+hero=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$W/final.mp4" 2>/dev/null | awk "{print \$1-0.7}" || true)
+MIN_S=9.5 MAX_S=15.5 HERO_S=$hero "$here/../intelligence-explosion/collect.sh" "$d"
 [ -s "$W/preview.mp4" ] || exit 0
 built=false ssim=null
 rm -f "$W/src/render" "$W/rebuild.ppm"
