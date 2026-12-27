@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Shared video checks (silent, 10 s), then proof that the source made the film:
+# Shared video checks (10 s), then proof that the source made the film:
 # rebuild src/, render one frame, SSIM against the same frame of the video -> meta.json .rebuild
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")"); d=$(readlink -f "$1"); W="$d/work"; N=120
-MIN_S=9.5 MAX_S=10.5 HERO_S=9.3 NEED_AUDIO=false "$here/../intelligence-explosion/collect.sh" "$d"
+MIN_S=9.5 MAX_S=10.5 HERO_S=9.3 "$here/../intelligence-explosion/collect.sh" "$d"
 [ -s "$W/preview.mp4" ] || exit 0
 built=false ssim=null
 rm -f "$W/src/render" "$W/rebuild.ppm"

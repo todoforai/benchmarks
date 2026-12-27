@@ -3,7 +3,7 @@
 # capture shot.png + 3x3 contact_sheet.jpg, and write qualification + video metadata to meta.json.
 set -euo pipefail
 # Other video tasks reuse this script with their own length range and hero frame.
-MIN_S=${MIN_S:-30} MAX_S=${MAX_S:-141} NEED_AUDIO=${NEED_AUDIO:-true}
+MIN_S=${MIN_S:-30} MAX_S=${MAX_S:-141}
 d=$1
 W="$d/work"
 
@@ -48,7 +48,7 @@ fi
 q=true; reasons=()
 [ "$width" -ge 1280 ] && [ "$height" -ge 720 ] || { q=false; reasons+=("bad resolution ${width}x${height}"); }
 awk -v d="$dur" -v a="$MIN_S" -v b="$MAX_S" 'BEGIN{exit !(d >= a && d <= b)}' || { q=false; reasons+=("duration $(printf "%.1f" "$dur")s out of ${MIN_S}-${MAX_S}s"); }
-[ "$has_audio" = "true" ] || [ "$NEED_AUDIO" = false ] || { q=false; reasons+=("no audio stream"); }
+[ "$has_audio" = "true" ] || { q=false; reasons+=("no audio stream"); }
 [ -n "$fallback" ] && reasons+=("fallback:$fallback")
 
 # Hero frame (around drop 74s if long enough, else 50%) + 3x3 contact sheet

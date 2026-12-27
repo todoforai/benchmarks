@@ -17,8 +17,8 @@ Multi-model video generation benchmark run through `../runner/` (bubblewrap sand
 - **Collect**: the checks above for 4-5.5 s, plus `compare.mp4` (reference | output).
 
 ### `christmas-tree`
-- **Deliverable**: a silent 10 s Christmas film (1920x1080, 24 fps) from a renderer the model writes itself; a tree and a closing "Boldog karácsonyt!" are the only content requirements. 4 h limit.
-- **Collect**: the checks above for 9.5-10.5 s without audio, plus `rebuild` in `meta.json`: the source is rebuilt, frame 120 rendered again and compared with the video (SSIM).
+- **Deliverable**: a 10 s Christmas film (1920x1080, 24 fps, synthesized sound effects, optional music) from a renderer the model writes itself; a tree and a closing "Boldog karácsonyt!" are the only content requirements. 4 h limit.
+- **Collect**: the checks above for 9.5-10.5 s, plus `rebuild` in `meta.json`: the source is rebuilt, frame 120 rendered again and compared with the video (SSIM).
 
 ## Run
 ```bash
